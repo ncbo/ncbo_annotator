@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/alexskr/ontoportal_testkit.git
-  revision: 1f5bf12503350a7ba0b50e368908ae95bd00fff2
+  revision: 0200d592a6f1c455344983f512b391213b9e5e27
   branch: main
   specs:
     ontoportal_testkit (0.1.0)
@@ -8,7 +8,7 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/goo.git
-  revision: abc18c8bc30ec6ae3f2fede2e03914c5e2a5f0a3
+  revision: 779a7021057c6b541b58cc55b03d1521f187a133
   branch: development
   specs:
     goo (0.0.2)
@@ -29,12 +29,13 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/ontologies_linked_data.git
-  revision: 726cdb924733591f090f4ccd62be63c2e336454e
+  revision: 3906cf8b90893a3c521e47dd186573d3ed67015e
   branch: develop
   specs:
     ontologies_linked_data (0.0.1)
       activesupport
       bcrypt
+      csv
       down (~> 5.0)
       goo
       json
@@ -74,6 +75,7 @@ GEM
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
     connection_pool (3.0.2)
+    csv (3.3.7)
     date (3.6.0)
     domain_name (0.6.20260921)
     down (5.6.0)
@@ -271,6 +273,7 @@ CHECKSUMS
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
   connection_pool (3.0.2) sha256=33fff5ba71a12d2aa26cb72b1db8bba2a1a01823559fb01d29eb74c286e62e0a
+  csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
   date (3.6.0) sha256=18ac945c4e24ebd93534f8eab8c2fd8c5604b3e977105b3798d62a1e8d27b580
   domain_name (0.6.20260921) sha256=b335949f69fae603fed0ae88c4e09a51e9d8e3ceef4c73a6cfde44eb5c8dee6d
   down (5.6.0) sha256=48ec6ddb078cbf3b425d02596bb388303316f976143c6e94a7b3169d6712b593
