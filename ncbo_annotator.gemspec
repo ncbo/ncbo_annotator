@@ -14,7 +14,7 @@ Gem::Specification.new do |gem|
   gem.name          = "ncbo_annotator"
   gem.require_paths = ["lib"]
 
-  gem.add_dependency("benchmark") # no longer a default gem from Ruby 4.0
+  gem.add_dependency("benchmark")
   gem.add_dependency("ruby-xxHash")
   gem.add_dependency("ontologies_linked_data")
   gem.add_dependency("goo")
