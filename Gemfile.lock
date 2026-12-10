@@ -8,12 +8,13 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/goo.git
-  revision: 21ed8a9073b081fe27a154c0a56e4f2d0257f9af
+  revision: d56b554256e7f093c13b0911113894f67ab96948
   branch: main
   specs:
     goo (0.0.2)
       activesupport
       addressable (~> 2.8)
+      benchmark
       pry
       rdf
       rdf-raptor
@@ -29,12 +30,13 @@ GIT
 
 GIT
   remote: https://github.com/ncbo/ontologies_linked_data.git
-  revision: ca897f22355c0824a5e0df7819bfcc96ac6c1c1c
+  revision: 0a79bfeb0474a06c8e6007fe990afb987640ddfb
   branch: master
   specs:
     ontologies_linked_data (0.0.1)
       activesupport
       bcrypt
+      benchmark
       csv
       down (~> 5.0)
       goo
@@ -70,6 +72,7 @@ GEM
     base64 (0.3.0)
     bcp47_spec (0.2.1)
     bcrypt (3.1.22)
+    benchmark (0.5.0)
     bigdecimal (3.3.1)
     builder (3.3.0)
     coderay (1.1.3)
@@ -268,6 +271,7 @@ CHECKSUMS
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bcp47_spec (0.2.1) sha256=3fd62edf96c126bd9624e4319ac74082a966081859d1ee0ef3c3041640a37810
   bcrypt (3.1.22) sha256=1f0072e88c2d705d94aff7f2c5cb02eb3f1ec4b8368671e19112527489f29032
+  benchmark (0.5.0) sha256=465df122341aedcb81a2a24b4d3bd19b6c67c1530713fd533f3ff034e419236c
   bigdecimal (3.3.1) sha256=eaa01e228be54c4f9f53bf3cc34fe3d5e845c31963e7fcc5bedb05a4e7d52218
   builder (3.3.0) sha256=497918d2f9dca528fdca4b88d84e4ef4387256d984b8154e9d5d3fe5a9c8835f
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
