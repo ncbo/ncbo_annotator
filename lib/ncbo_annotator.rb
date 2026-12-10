@@ -443,16 +443,11 @@ module Annotator
         redis_data = Hash.new
         cur_inst = redis_current_instance()
 
+        # pipelined returns only after every reply is read, so all futures are resolved here
         redis.pipelined do |pipeline|
           rawAnnotations.each do |ann|
             id = get_prefixed_id(cur_inst, ann.string_id)
             redis_data[id] = {future: pipeline.hgetall(id)}
-          end
-        end
-        sleep(1.0 / 150.0)
-        redis_data.each do |k, v|
-          while v[:future].value.is_a?(Redis::FutureNotReady)
-            sleep(1.0 / 150.0)
           end
         end
 
