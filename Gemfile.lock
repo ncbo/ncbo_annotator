@@ -1,12 +1,4 @@
 GIT
-  remote: https://github.com/alexskr/ontoportal_testkit.git
-  revision: 0200d592a6f1c455344983f512b391213b9e5e27
-  branch: main
-  specs:
-    ontoportal_testkit (0.1.0)
-      rake (>= 13.0)
-
-GIT
   remote: https://github.com/ncbo/goo.git
   revision: d56b554256e7f093c13b0911113894f67ab96948
   branch: main
@@ -49,6 +41,14 @@ GIT
       rack
       rsolr
       rubyzip (~> 3.0)
+
+GIT
+  remote: https://github.com/ncbo/ontoportal_testkit.git
+  revision: 554353088a2f80d479338ddf7ee8f2c3f6b801f0
+  branch: main
+  specs:
+    ontoportal_testkit (0.3.0)
+      rake (>= 13.0)
 
 GEM
   remote: https://rubygems.org/
@@ -322,7 +322,7 @@ CHECKSUMS
   oj (3.17.7) sha256=7a21d3ac8e544a850f1cdaf711b0c8144ba587d14d3e4917c0855fd7b0483db7
   omni_logger (0.1.4) sha256=b61596f7d96aa8426929e46c3500558d33e838e1afd7f4735244feb4d082bb3e
   ontologies_linked_data (0.0.1)
-  ontoportal_testkit (0.1.0)
+  ontoportal_testkit (0.3.0)
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   parallel (1.28.0) sha256=33e6de1484baf2524792d178b0913fc8eb94c628d6cfe45599ad4458c638c970
   pony (1.13.1) sha256=ab507c8ade8b35de96f1e75c0ae4566a3c40ac8a0d5101433969b6fd29c718a7
