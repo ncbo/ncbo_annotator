@@ -1,0 +1,14 @@
+# Keep GitHub Actions in .github/workflows up to date.
+# Updates target the default branch; if PRs normally land on another branch
+# (e.g. development), add `target-branch: development` to the entry below.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: "develop"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
