@@ -427,7 +427,11 @@ module Annotator
         longest_only = options[:longest_only] == true ? true : false
 
         client = Annotator::Mgrep::Client.new(Annotator.settings.mgrep_host, Annotator.settings.mgrep_port, Annotator.settings.mgrep_alt_host, Annotator.settings.mgrep_alt_port, @logger)
-        rawAnnotations = client.annotate(text, false, whole_word_only)
+        begin
+          rawAnnotations = client.annotate(text, false, whole_word_only)
+        ensure
+          client.close
+        end
 
         rawAnnotations.filter_integers() if filter_integers
         rawAnnotations.filter_min_size(min_term_size) unless min_term_size.nil?

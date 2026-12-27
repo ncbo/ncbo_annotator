@@ -3,38 +3,23 @@ require 'socket'
 module Annotator
   module Mgrep
     class Client
+      CONNECT_TIMEOUT = 2 # seconds
+      MAX_ATTEMPTS = 3
+      CONNECTION_ERRORS = [SystemCallError, SocketError, IOError].freeze
+
       def initialize(host, port, alt_host, alt_port, logger=nil)
         @socket = nil
-        @logger = logger ||= Kernel.const_defined?("LOGGER") ? Kernel.const_get("LOGGER") : Logger.new(STDOUT)
-        hosts = [host, alt_host]
-        ports = [port, alt_port]
-        use_ind = [0, 1].sample
-        alt_ind = use_ind == 0 ? 1 : 0
-
-        begin
-          @socket = TCPSocket.open(hosts[use_ind], ports[use_ind].to_i)
-        rescue Exception => e
-          @logger.error("Can't connect to mgrep host #{hosts[use_ind]}:#{ports[use_ind]}: #{e.class}: #{e.message}. Now trying #{hosts[alt_ind]}:#{ports[alt_ind]}...")
-          begin
-            @socket = TCPSocket.open(hosts[alt_ind], ports[alt_ind].to_i)
-          rescue Exception => e1
-            # try one final time, though we really shouldn't be here
-            # one of the servers should always be up
-            begin
-              @socket = TCPSocket.open(hosts[use_ind], ports[use_ind].to_i)
-            rescue Exception => e2
-              raise StandardError, "Unable to establish mgrep connection to #{hosts[use_ind]}:#{ports[use_ind]} or #{hosts[alt_ind]}:#{ports[alt_ind]} due to exception #{e2.class}: #{e2.message}\n#{e2.backtrace.join("\n\t")}"
-            end
-          end
-        end
+        @logger = logger || (Kernel.const_defined?("LOGGER") ? Kernel.const_get("LOGGER") : Logger.new(STDOUT))
+        @servers = [[host, port.to_i], [alt_host, alt_port.to_i]].shuffle
 
         self.annotate("init", true, true)
       end
 
       def close()
-        @socket.close()
+        @socket&.close
+        @socket = nil
       end
-      
+
       def annotate(text, longword, wholeword=true)
         begin
           text = text.upcase.gsub("\n", " ")
@@ -44,23 +29,9 @@ module Annotator
           text = text.upcase.gsub("\n", " ")
         end
 
-        if text.strip().length == 0
-          return AnnotatedText(text, [])
-        end
-        message = self.message(text, longword, wholeword)
-        @socket.send(message, 0)
-        annotations = []
-        line = "init"
-        while line.length > 0 do
-          line = self.get_line()
-          if line and line.strip().length > 0
-            ann = line.split("\t") 
-            if ann.length > 1
-              annotations << ann
-            end
-          end
-        end
-        return AnnotatedText.new(text, annotations)
+        return AnnotatedText.new(text, []) if text.strip.empty?
+
+        AnnotatedText.new(text, request(message(text, longword, wholeword)))
       end
 
       def message(text, longword, wholeword)
@@ -71,17 +42,44 @@ module Annotator
         return message.encode("utf-8")
       end
 
-      def get_line()
-        cont = true
-        res = []
-        while cont do
-          data = @socket.recv(1)
-          if data == "\n"
-            return res.join("")
+      private
+
+      # Sends a message and returns the annotations in the reply. If the connection
+      # fails at any point, e.g. because mgrep is being restarted, the whole message
+      # is sent again to the other server.
+      def request(message)
+        attempts = 0
+        begin
+          @socket ||= connect(*@servers.first)
+          @socket.write(message)
+          read_annotations
+        rescue *CONNECTION_ERRORS => e
+          failed = @servers.first.join(":")
+          close
+          @servers.rotate!
+          attempts += 1
+          if attempts == MAX_ATTEMPTS
+            raise StandardError, "Unable to establish mgrep connection to #{@servers.map { |s| s.join(':') }.join(' or ')} due to exception #{e.class}: #{e.message}"
           end
-          res << data
+          @logger.error("Request to mgrep host #{failed} failed: #{e.class}: #{e.message}. Now trying #{@servers.first.join(':')}...")
+          retry
         end
-        return nil
+      end
+
+      def connect(host, port)
+        socket = Socket.tcp(host, port, connect_timeout: CONNECT_TIMEOUT)
+        socket.binmode
+        socket
+      end
+
+      # A reply ends with an empty line
+      def read_annotations
+        annotations = []
+        until (line = @socket.readline("\n", chomp: true)).empty?
+          fields = line.split("\t")
+          annotations << fields if fields.length > 1
+        end
+        annotations
       end
 
     end
