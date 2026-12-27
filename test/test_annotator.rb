@@ -69,6 +69,35 @@ class TestAnnotator < TestCase
     end
   end
 
+  def test_term_keys_stored_once
+    annotator = Annotator::Models::NcboAnnotator.new
+    prefix = "test_dup_keys:"
+    key_storage = Annotator::Models::NcboAnnotator::KEY_STORAGE.call(prefix)
+    dict_holder = Annotator::Models::NcboAnnotator::DICTHOLDER.call(prefix)
+    pref = Annotator::Annotation::MATCH_TYPES[:type_preferred_name]
+    syn = Annotator::Annotation::MATCH_TYPES[:type_synonym]
+    add = lambda { |ont, cls, type, label| annotator.send(:create_term_entry, @@redis, prefix, ont, cls, type, label, []) }
+
+    2.times do # the second pass is the same ontologies processed again
+      add.call("ont1", "cls1", pref, "Melanoma")
+      add.call("ont1", "cls2", syn, "melanoma")
+      add.call("ont2", "cls1", pref, "MELANOMA")
+      add.call("ont2", "cls3", pref, "Carcinoma")
+    end
+
+    melanoma = annotator.get_prefixed_id_from_value(prefix, "MELANOMA")
+    carcinoma = annotator.get_prefixed_id_from_value(prefix, "CARCINOMA")
+    assert_equal [melanoma, carcinoma], @@redis.lrange(key_storage, 0, -1)
+    assert_equal({ melanoma => "MELANOMA", carcinoma => "CARCINOMA" }, @@redis.hgetall(dict_holder))
+    assert_equal({ "cls1" => "#{pref},ont1|#{pref},ont2", "cls2" => "#{syn},ont1" }, @@redis.hgetall(melanoma))
+
+    annotator.delete_term_cache(prefix)
+    assert_empty @@redis.keys("#{prefix}*")
+  ensure
+    leftover = @@redis.keys("#{prefix}*")
+    @@redis.del(leftover) unless leftover.empty?
+  end
+
   def test_generate_dictionary_file
     start_timestamp = Time.now
     sleep(1)
