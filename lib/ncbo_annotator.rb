@@ -671,8 +671,17 @@ module Annotator
         # exclude single-character or empty/null values
         if (val.to_s.strip.length > 2)
           id = get_prefixed_id_from_value(instance_prefix, val.to_s)
-          # populate dictionary structure
-          redis.hset(DICTHOLDER.call(instance_prefix), id, val.to_s)
+          dict_holder = DICTHOLDER.call(instance_prefix)
+
+          unless redis.hexists(dict_holder, id)
+            # Store each key once for easy delete. It goes in before the dictionary entry,
+            # so an interrupted write can leave a duplicate but never an unlisted key
+            redis.pipelined do |pipeline|
+              pipeline.rpush(KEY_STORAGE.call(instance_prefix), id)
+              pipeline.hset(dict_holder, id, val.to_s)
+            end
+          end
+
           entry = "#{label_type}#{LABEL_DELIM}#{ontResourceId}"
 
           # parse out semanticTypeCodes
@@ -693,8 +702,6 @@ module Annotator
                          "#{rawMatches[0]}#{OCCURRENCE_DELIM}#{entry}#{semanticTypeCodes}")
             end
           end
-
-          redis.rpush(KEY_STORAGE.call(instance_prefix), id) # Store key for easy delete
         end
       end
 
